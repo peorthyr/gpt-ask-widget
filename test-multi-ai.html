@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Multi-AI Widget</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2em;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 1em;
+            font-size: 2.5em;
+        }
+
+        .intro {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2em;
+            border-radius: 12px;
+            margin-bottom: 3em;
+            backdrop-filter: blur(10px);
+        }
+
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2em;
+            margin-bottom: 3em;
+        }
+
+        .test-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2em;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .test-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .test-card h2 {
+            margin-bottom: 1em;
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+        }
+
+        .test-card .icon {
+            font-size: 1.5em;
+        }
+
+        .test-card p {
+            line-height: 1.6;
+            margin-bottom: 1em;
+            opacity: 0.9;
+        }
+
+        .test-card code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.2em 0.5em;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .status {
+            margin-top: 1em;
+            padding: 0.5em 1em;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .content-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2em;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 2em;
+        }
+
+        .content-section h3 {
+            margin-bottom: 1em;
+        }
+
+        .content-section p {
+            line-height: 1.8;
+            opacity: 0.9;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 AI Ask Widget - Test Multi-AI</h1>
+
+        <div class="intro">
+            <h3>Benvenuto nel test del widget multi-AI!</h3>
+            <p>
+                Questa pagina carica il widget configurato con <strong>tutte e 5 le AI</strong> supportate: 
+                ChatGPT, Claude, Perplexity, Gemini e Grok.
+            </p>
+            <p style="margin-top: 1em;">
+                Guarda in basso al centro della pagina – dovresti vedere il widget con tutti i bottoni delle AI disponibili.
+                Prova a fare una domanda su questa pagina e scegli quale AI utilizzare!
+            </p>
+        </div>
+
+        <div class="test-grid">
+            <div class="test-card">
+                <h2><span class="icon">🤖</span> ChatGPT</h2>
+                <p>L'AI più conosciuta al mondo, creata da OpenAI. Ottima per conversazioni generali e spiegazioni dettagliate.</p>
+                <code>data-ai="chatgpt"</code>
+                <div class="status">✅ Attivo</div>
+            </div>
+
+            <div class="test-card">
+                <h2><span class="icon">🧠</span> Claude</h2>
+                <p>Creato da Anthropic, noto per risposte lunghe e approfondite. Eccellente per analisi complesse.</p>
+                <code>data-ai="claude"</code>
+                <div class="status">✅ Attivo</div>
+            </div>
+
+            <div class="test-card">
+                <h2><span class="icon">🔍</span> Perplexity</h2>
+                <p>AI specializzata in ricerca web e fonti verificate. Perfetta per informazioni aggiornate.</p>
+                <code>data-ai="perplexity"</code>
+                <div class="status">✅ Attivo</div>
+            </div>
+
+            <div class="test-card">
+                <h2><span class="icon">✨</span> Gemini</h2>
+                <p>L'AI di Google, integrata con tutto l'ecosistema Google. Ottima per ricerche generali.</p>
+                <code>data-ai="gemini"</code>
+                <div class="status">✅ Attivo</div>
+            </div>
+
+            <div class="test-card">
+                <h2><span class="icon">⚡</span> Grok</h2>
+                <p>L'AI di X (Twitter), con accesso diretto ai dati della piattaforma. Stile ironico e diretto.</p>
+                <code>data-ai="grok"</code>
+                <div class="status">✅ Attivo</div>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h3>📝 Contenuto di esempio per testare</h3>
+            <p>
+                Questa è una pagina di test per il widget AI Ask. Puoi provare a fare domande come:
+            </p>
+            <ul style="margin: 1em 0; padding-left: 2em;">
+                <li>Quali AI sono supportate da questo widget?</li>
+                <li>Come funziona il widget multi-AI?</li>
+                <li>Quali sono le differenze tra le varie AI?</li>
+                <li>Quale AI è meglio per ricerche web?</li>
+            </ul>
+            <p>
+                Il widget invierà automaticamente l'URL di questa pagina insieme alla tua domanda, 
+                permettendo all'AI di rispondere con il contesto appropriato.
+            </p>
+        </div>
+
+        <div class="content-section">
+            <h3>⚙️ Configurazione di questa pagina</h3>
+            <p>Questo widget è stato caricato con la seguente configurazione:</p>
+            <pre style="background: rgba(0, 0, 0, 0.3); padding: 1em; border-radius: 8px; overflow-x: auto; margin-top: 1em;"><code>&lt;script src="js/ai-ask.min.js" 
+        data-brand="Prova tutte le AI!"
+        data-ai="chatgpt,claude,perplexity,gemini,grok"
+        data-language="it"
+        defer&gt;&lt;/script&gt;</code></pre>
+        </div>
+
+        <footer>
+            <p>AI Ask Widget by <a href="https://matteobononi.it" style="color: #fff; font-weight: bold;">Matteo Bononi</a></p>
+        </footer>
+    </div>
+
+    <!-- Load widget with ALL AIs -->
+    <script src="js/ai-ask.js" 
+            data-brand="Prova tutte le AI!"
+            data-ai="chatgpt,claude,perplexity,gemini,grok"
+            data-language="it"
+            defer></script>
+</body>
+</html>

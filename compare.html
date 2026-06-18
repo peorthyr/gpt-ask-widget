@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Single vs Multi-AI Comparison</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 2em;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 0.5em;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            opacity: 0.8;
+            margin-bottom: 3em;
+            font-size: 1.2em;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2em;
+            margin-bottom: 3em;
+        }
+
+        .demo-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2em;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .demo-card h2 {
+            margin-bottom: 1em;
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            font-size: 1.8em;
+        }
+
+        .demo-card .badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.3em 0.8em;
+            border-radius: 20px;
+            font-size: 0.5em;
+            font-weight: 600;
+        }
+
+        .demo-description {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5em;
+            border-radius: 12px;
+            margin-bottom: 1.5em;
+            line-height: 1.6;
+        }
+
+        .demo-description ul {
+            margin: 1em 0;
+            padding-left: 2em;
+        }
+
+        .demo-description li {
+            margin: 0.5em 0;
+        }
+
+        .code-block {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1.5em;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            overflow-x: auto;
+            margin: 1.5em 0;
+        }
+
+        .demo-widget-area {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3em 1em;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .info-box {
+            background: rgba(255, 165, 0, 0.15);
+            border: 2px solid rgba(255, 165, 0, 0.4);
+            padding: 1.5em;
+            border-radius: 12px;
+            margin-top: 2em;
+        }
+
+        .info-box h3 {
+            margin-bottom: 0.5em;
+            color: #ffa500;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3em;
+            opacity: 0.7;
+        }
+
+        .highlight {
+            color: #ffa500;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔀 Single AI vs Multi-AI</h1>
+        <p class="subtitle">Confronto visivo delle due modalità del widget</p>
+
+        <div class="comparison-grid">
+            <!-- Single AI Card -->
+            <div class="demo-card">
+                <h2>
+                    🤖 Single AI
+                    <span class="badge">DEFAULT</span>
+                </h2>
+                
+                <div class="demo-description">
+                    <p><strong>Cosa fa:</strong></p>
+                    <ul>
+                        <li>Mostra un <span class="highlight">singolo bottone</span> con l'icona dell'AI</li>
+                        <li>Click → apre direttamente l'AI configurata</li>
+                        <li>Ideale per siti con focus su una specifica AI</li>
+                    </ul>
+                    <p style="margin-top: 1em;"><strong>Quando usarlo:</strong></p>
+                    <ul>
+                        <li>Vuoi solo ChatGPT (default)</li>
+                        <li>Hai una preferenza specifica (es. solo Claude)</li>
+                        <li>Interfaccia più pulita e minimalista</li>
+                    </ul>
+                </div>
+
+                <p><strong>Codice:</strong></p>
+                <div class="code-block">&lt;script src="ai-ask.min.js"
+        data-brand="Ask AI"
+        data-ai="chatgpt"
+        defer&gt;&lt;/script&gt;</div>
+
+                <div class="demo-widget-area">
+                    <p>👇 Guarda in basso al centro - widget Single AI (ChatGPT) 👇</p>
+                </div>
+            </div>
+
+            <!-- Multi AI Card -->
+            <div class="demo-card">
+                <h2>
+                    🌈 Multi-AI
+                    <span class="badge" style="background: rgba(185, 66, 245, 0.3);">NEW</span>
+                </h2>
+                
+                <div class="demo-description">
+                    <p><strong>Cosa fa:</strong></p>
+                    <ul>
+                        <li>Mostra <span class="highlight">tutti i bottoni</span> delle AI selezionate</li>
+                        <li>Icona + nome per ogni AI</li>
+                        <li>L'utente sceglie quale AI usare</li>
+                    </ul>
+                    <p style="margin-top: 1em;"><strong>Quando usarlo:</strong></p>
+                    <ul>
+                        <li>Vuoi dare <span class="highlight">massima flessibilità</span> agli utenti</li>
+                        <li>Supportare ricerca (Perplexity) + conversazione (Claude)</li>
+                        <li>Mostrare tutte le 5 AI come "feature"</li>
+                    </ul>
+                </div>
+
+                <p><strong>Codice:</strong></p>
+                <div class="code-block">&lt;script src="ai-ask.min.js"
+        data-brand="Choose Your AI"
+        data-ai="chatgpt,claude,perplexity"
+        defer&gt;&lt;/script&gt;</div>
+
+                <div class="demo-widget-area">
+                    <p>👇 Questo esempio usa Single AI per semplicità 👇</p>
+                    <p style="margin-top: 0.5em; font-size: 0.9em; opacity: 0.8;">
+                        (Per vedere Multi-AI apri <a href="test-multi-ai.html" style="color: #ffa500;">test-multi-ai.html</a>)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>💡 Suggerimenti</h3>
+            <p><strong>Single AI</strong> è perfetto per:</p>
+            <ul style="margin: 0.5em 0; padding-left: 2em;">
+                <li>Blog personali con ChatGPT</li>
+                <li>Documentazione tecnica con Claude</li>
+                <li>Siti di notizie con Perplexity</li>
+            </ul>
+            <p style="margin-top: 1em;"><strong>Multi-AI</strong> è perfetto per:</p>
+            <ul style="margin: 0.5em 0; padding-left: 2em;">
+                <li>Landing page del widget stesso</li>
+                <li>Siti tech-forward che vogliono mostrare innovazione</li>
+                <li>Quando vuoi dare scelta all'utente</li>
+            </ul>
+        </div>
+
+        <div style="background: rgba(255, 255, 255, 0.1); padding: 2em; border-radius: 12px; margin-top: 2em; backdrop-filter: blur(10px);">
+            <h3 style="margin-bottom: 1em;">🎨 Visual Comparison</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2em;">
+                <div>
+                    <p style="font-weight: 600; margin-bottom: 0.5em;">Single AI UI:</p>
+                    <div style="background: rgba(0,0,0,0.3); padding: 1em; border-radius: 8px; text-align: center;">
+                        <div style="display: inline-flex; align-items: center; gap: 0.5em; background: rgba(16,163,127,0.2); padding: 0.5em 1em; border-radius: 4px;">
+                            <span>🤖</span>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.9em; margin-top: 0.5em; opacity: 0.8;">Un solo bottone con icona</p>
+                </div>
+                <div>
+                    <p style="font-weight: 600; margin-bottom: 0.5em;">Multi-AI UI:</p>
+                    <div style="background: rgba(0,0,0,0.3); padding: 1em; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 0.5em; justify-content: center;">
+                        <div style="display: inline-flex; align-items: center; gap: 0.3em; background: rgba(16,163,127,0.2); padding: 0.4em 0.8em; border-radius: 4px; font-size: 0.85em;">
+                            <span>🤖</span> <span>ChatGPT</span>
+                        </div>
+                        <div style="display: inline-flex; align-items: center; gap: 0.3em; background: rgba(204,120,92,0.2); padding: 0.4em 0.8em; border-radius: 4px; font-size: 0.85em;">
+                            <span>🧠</span> <span>Claude</span>
+                        </div>
+                        <div style="display: inline-flex; align-items: center; gap: 0.3em; background: rgba(32,128,141,0.2); padding: 0.4em 0.8em; border-radius: 4px; font-size: 0.85em;">
+                            <span>🔍</span> <span>Perplexity</span>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.9em; margin-top: 0.5em; opacity: 0.8;">Bottoni con icona + nome</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>AI Ask Widget by <a href="https://matteobononi.it" style="color: #fff; font-weight: bold;">Matteo Bononi</a></p>
+        </footer>
+    </div>
+
+    <!-- Single AI widget (ChatGPT) for demo -->
+    <script src="js/ai-ask.js" 
+            data-brand="Single AI Demo"
+            data-ai="chatgpt"
+            data-language="it"
+            defer></script>
+</body>
+</html>

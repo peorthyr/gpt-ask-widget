@@ -20,9 +20,11 @@ Destinazione canonica delle idee accettate dall'intake (vedi AGENTS.md). Formato
 
 ## Decisioni in sospeso (richiedono Matteo)
 
-- [ ] **Revisione regola .htaccess alias AI** (root del sito, fuori da questo repo): la regola attuale produce doppio slash e downgrade a http nel redirect. Proposta consegnata il 2026-07-02, applicazione a carico di Matteo.
+*(nessuna)*
 
 ## Completato
+
+- [x] 2026-07-02 — Regola .htaccess alias AI rivista e applicata da Matteo; verificata live: 301 singolo hop, https, niente doppio slash, aggiunti `/gpt-ask` bare e sotto-path `/en/`
 
 - [x] 2026-07-02 — Deploy v2.1 sul server, verificato live (IT, EN, min.js). *Matteo*
 - [x] 2026-07-02 — Media orfani `images/surreal-*` eliminati (decisione di Matteo; recuperabili da git history)

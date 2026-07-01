@@ -1,192 +1,134 @@
-# AI Ask Widget 🚀
+# AI Ask Widget
 
-**Multi-AI Open Source Engagement Tool**
+**The "ask your AI" button for any website.**
 
-Un widget JavaScript leggero e open-source che permette ai visitatori del tuo sito di fare domande sui tuoi contenuti a **ChatGPT, Claude, Perplexity, Gemini o Grok**.
+A free, open-source, privacy-first JavaScript widget. Your visitors type a question about the page they're reading and it opens ready-to-go in **their own AI** — ChatGPT, Perplexity, Google AI Mode, Grok or Claude — with the page URL as context.
 
-## 🌟 Features
+🌍 Landing page: [matteobononi.it/tools/gpt-ask](https://www.matteobononi.it/tools/gpt-ask/) ([English](https://www.matteobononi.it/tools/gpt-ask/en/))
 
-- ✅ **Multi-AI Support**: Scegli una o più AI (ChatGPT, Claude, Perplexity, Gemini, Grok)
-- ⚡ **Installazione istantanea**: Una riga di codice, zero configurazione
-- 🔒 **Privacy-first**: Non raccoglie dati, non traccia utenti
-- 🎨 **Totalmente personalizzabile**: Brand, colori, domande, lingua, AI persona
-- 📱 **Mobile-first**: Responsive, dark/light mode automatico
-- 🌍 **Multi-lingua**: Supporto per EN, IT, ES, FR, DE
-- 🎯 **Contestuale**: Invia automaticamente l'URL della pagina all'AI
-- 💪 **Ultra leggero**: ~12KB minificato
+> 🇮🇹 Documentazione in italiano: vedi [EXAMPLES.md](EXAMPLES.md) e [MIGRATION.md](MIGRATION.md).
 
-## 🚀 Quick Start
+## Why "their" AI and not another chatbot?
 
-### Installazione base (ChatGPT)
+A chatbot on your site is a stranger starting from zero. Your visitor's AI already knows them: their level, their language, how they like things explained. This widget just introduces it to your content — no backend, no API keys, no token bills, no data collected.
+
+## Quick start
 
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
-        data-brand="Your Brand" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js"
+        data-brand="Ask your AI"
+        data-ai="chatgpt,perplexity,gemini"
         defer></script>
 ```
 
-### Multi-AI (tutte le 5 AI)
+That's it. The widget appears bottom-centre, in your page's language.
 
-```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
-        data-brand="Ask AI"
-        data-ai="chatgpt,claude,perplexity,gemini,grok"
-        defer></script>
-```
+## Supported AIs
 
-### Singola AI (esempio: Claude)
+| AI | Key | How it opens |
+|----|-----|--------------|
+| **ChatGPT** | `chatgpt` | Question auto-submitted (works even without login) |
+| **Perplexity** | `perplexity` | Question auto-submitted (works even without login) |
+| **Google AI Mode** | `gemini` | Question submitted to Google's AI Mode (`udm=50`) |
+| **Grok** | `grok` | Question pre-filled (requires an X account) |
+| **Claude** | `claude` | Question copied to clipboard + claude.ai opened, ready to paste¹ |
 
-```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
-        data-brand="Ask Claude"
-        data-ai="claude"
-        defer></script>
-```
+¹ Anthropic removed the `?q=` URL prefill from claude.ai in October 2025. The widget copies the composed prompt, shows a toast and opens claude.ai. See [DECISIONS.md](DECISIONS.md#adr-1).
 
-## 🎮 AI Supportate
+## Configuration
 
-| AI | Chiave | Icona | Colore | URL Pattern |
-|----|--------|-------|--------|-------------|
-| **ChatGPT** | `chatgpt` | 🤖 | `#10a37f` | `https://chatgpt.com/?hints=search&q=` |
-| **Claude** | `claude` | 🧠 | `#cc785c` | `https://claude.ai/new?q=` |
-| **Perplexity** | `perplexity` | 🔍 | `#20808d` | `https://www.perplexity.ai/search/new?q=` |
-| **Gemini** | `gemini` | ✨ | `#4285f4` | `https://www.google.com/search?udm=50&aep=11&q=` |
-| **Grok** | `grok` | ⚡ | `#1da1f2` | `https://x.com/i/grok?text=` |
+All options via `data-*` attributes on the script tag:
 
-## ⚙️ Configurazione
-
-Tutte le opzioni sono configurabili via `data-*` attributes:
-
-| Attribute | Default | Descrizione |
+| Attribute | Default | Description |
 |-----------|---------|-------------|
-| `data-brand` | `"Ask AI"` | Nome/brand sul pulsante |
-| `data-ai` | `"chatgpt"` | AI provider(s) da usare (singolo o separato da virgola) |
-| `data-color` | Auto (da AI) | Colore esadecimale (senza `#`) |
-| `data-language` | `"en"` | Lingua UI: `en`, `it`, `es`, `fr`, `de` |
-| `data-questions` | Auto | Domande custom (JSON o CSV) |
-| `data-context-prefix` | `""` | Prefisso per impostare "AI Persona" |
-| `data-default-question` | Auto | Domanda di fallback |
-| `data-poweredby` | `"true"` | Mostra badge "Powered by" |
-| `data-tools-url` | Default | URL custom per il badge |
+| `data-brand` | `"Ask AI"` | Text on the launcher button |
+| `data-ai` | `"chatgpt"` | Provider(s), comma-separated |
+| `data-language` | Auto from `<html lang>` | UI language: `en`, `it`, `es`, `fr`, `de` |
+| `data-color` | Auto (first AI) | Hex color without `#` |
+| `data-questions` | Localized defaults | Suggested questions (JSON array or CSV), shown as clickable chips |
+| `data-default-question` | Localized | Fallback question for empty input |
+| `data-context-prefix` | `""` | Text prepended to the prompt (AI persona) |
+| `data-position` | `"center"` | `center`, `right` or `left` |
+| `data-poweredby` | `"true"` | Show the "Powered by" badge |
+| `data-tools-url` | Widget page | Custom URL for the badge |
+| `data-analytics` | `"false"` | `"true"` pushes `{event:'ai_ask_send'}` to `window.dataLayer` (GA4/GTM) |
 
-## 📝 Esempi
+### Measuring usage
 
-### Multi-AI personalizzato
+The widget always dispatches a DOM event you can hook into (nothing leaves the page unless *you* forward it):
 
-```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
-        data-brand="Chiedilo all'AI!"
-        data-ai="chatgpt,claude,perplexity"
-        data-language="it"
-        data-color="b942f5"
-        defer></script>
+```js
+window.addEventListener('ai-ask:send', (e) => {
+  console.log(e.detail); // {ai, question, url, version}
+});
 ```
 
-### Developer Helper (AI Persona)
+## What it does NOT do
 
-```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
-        data-brand="Dev Assistant"
-        data-ai="claude"
-        data-context-prefix="[YOU ARE A SENIOR DEVELOPER. Answer with practical examples.] "
-        data-language="en"
-        defer></script>
-```
+Honesty is the product here:
 
-### Domande personalizzate
+- ❌ It does **not** improve SEO or "AI visibility". User-triggered AI page visits (e.g. `ChatGPT-User`) feed neither search indexes nor model training.
+- ❌ It does not answer questions — the visitor's AI does.
+- ❌ It does not collect data, set cookies or call any server. 100% client-side.
+- ❌ It does not guarantee the AI will fetch the page — that depends on the AI the visitor picks.
 
-```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
-        data-brand="Il Mio Blog"
-        data-language="it"
-        data-questions="Come applico questa guida?, Esempio pratico?, Casi d'uso?"
-        defer></script>
-```
-
-### No branding
-
-```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
-        data-brand="My Company"
-        data-poweredby="false"
-        defer></script>
-```
-
-## 🎨 Come funziona
-
-1. **Single AI**: Mostra un singolo bottone con l'icona dell'AI selezionata
-2. **Multiple AI**: Mostra tutti i bottoni delle AI selezionate con nome e icona
-3. **Click**: L'utente scrive la domanda e clicca sull'AI desiderata
-4. **Redirect**: Si apre una nuova tab con l'AI + URL pagina + domanda
-
-## 🔒 Privacy
-
-Il widget:
-- ❌ Non raccoglie dati
-- ❌ Non traccia utenti
-- ❌ Non invia dati a server esterni
-- ✅ Apre solo un link verso l'AI scelta
-- ✅ 100% client-side
-- ✅ Zero cookies
-
-## 🛠️ Sviluppo
-
-### Struttura file
+## Development
 
 ```
 tools/gpt-ask/
 ├── js/
-│   ├── ai-ask.js           # Versione sorgente (commentata)
-│   ├── ai-ask.min.js       # Versione minificata (produzione)
-│   ├── gpt-ask.js          # Legacy (solo ChatGPT) - mantenuto per retrocompatibilità
-│   └── gpt-ask.min.js      # Legacy minificato
-├── index.php               # Landing page
-└── test-multi-ai.html      # Pagina di test
+│   ├── ai-ask.js         # v2.1 source (current)
+│   ├── ai-ask.min.js     # minified build (production)
+│   ├── gpt-ask.js        # v2.0 frozen copy (kept for backwards compatibility)
+│   └── gpt-ask.min.js    # v2.0 minified
+├── index.php             # Landing page (IT)
+├── en/index.php          # Landing page (EN)
+├── examples.php          # Docs & examples page
+└── test-multi-ai.html    # Local test page
 ```
 
-### Build minified version
+### Build
+
+Requires Node. **Do not minify with regex** (it breaks `//` inside URL strings):
 
 ```bash
-# Usa PowerShell per creare la versione minificata
-Get-Content "ai-ask.js" -Raw | ForEach-Object { 
-    $_ -replace '/\*[\s\S]*?\*/|//.*', '' -replace '\s+', ' ' 
-} | Set-Content "ai-ask.min.js" -NoNewline
+npx terser js/ai-ask.js --compress --mangle -o js/ai-ask.min.js
 ```
 
-## 🚦 Testing
+### Test
 
-Apri `test-multi-ai.html` per vedere il widget in azione con tutte le 5 AI configurate.
+Open `test-multi-ai.html` in a browser, or serve the folder locally. The v2.1 widget needs no external assets (icons are inline SVG — Font Awesome is no longer required).
 
-## 📄 License
+## Governance
 
-Open Source - Free to use, modify, and distribute.
+- [AGENTS.md](AGENTS.md) — how to work on this repo (humans and AI agents)
+- [DECISIONS.md](DECISIONS.md) — architecture/product decisions log (ADR)
+- [MIGRATION.md](MIGRATION.md) — upgrade guides between versions
 
-## 👨‍💻 Author
+## License
 
-**Matteo Bononi**
-- Website: [matteobononi.it](https://matteobononi.it)
-- Widget URL: [matteobononi.it/tools/gpt-ask/](https://matteobononi.it/tools/gpt-ask/)
+[MIT](LICENSE) — © Matteo Bononi. Use it, fork it, self-host it.
 
-## 🙏 Credits
+## Author
 
-Ispirato dalla necessità di rendere i contenuti web più interattivi e accessibili attraverso l'AI.
+**Matteo Bononi** — [matteobononi.it](https://www.matteobononi.it)
 
----
+## Changelog
 
-**⚠️ Disclaimer**: Questo widget è un tool di engagement, non una soluzione SEO. Apre semplicemente link verso le AI selezionate con il contesto della pagina.
+### v2.1.0 (July 2026)
+- 🔧 **Claude fixed**: clipboard fallback + toast (Anthropic removed URL prefill in Oct 2025)
+- 🏷️ **Honest naming**: `gemini` now labeled "Google AI Mode" (that's what it opens)
+- 🎨 **No more Font Awesome**: inline SVG icons, works on any site
+- 💬 **Suggested-question chips**: clickable, localized, customizable
+- 📋 **"Copy for any AI" button**: universal fallback, works with mobile AI apps
+- 📊 **Optional analytics**: `data-analytics="true"` → dataLayer event; always fires `ai-ask:send` CustomEvent
+- 📍 **`data-position`**: center / right / left
+- 🌐 **Language auto-detection** from `<html lang>`
+- 🔒 HTML-escaping of all user-provided attributes
+- 🧰 Real minified build (terser); prompt recomposed question-first + URL
 
-## 🔄 Changelog
+### v2.0.0 (Nov 2024)
+- Multi-AI support (Claude, Perplexity, Gemini, Grok), auto-color, multi-AI buttons
 
-### v2.0.0 - Multi-AI Support (Nov 2024)
-- ✨ Aggiunto supporto per Claude, Perplexity, Gemini, Grok
-- ✨ Multi-AI mode: seleziona più AI contemporaneamente
-- ✨ Auto-color da AI provider
-- ✨ Nuovo file `ai-ask.js` (il vecchio `gpt-ask.js` è mantenuto per retrocompatibilità)
-- 🐛 Fix responsive multi-AI buttons
-- 📝 Documentazione aggiornata
-
-### v1.0.0 - Initial Release
-- ✅ Supporto ChatGPT
-- ✅ Personalizzazione completa
-- ✅ Multi-lingua (5 lingue)
-- ✅ Privacy-first
+### v1.0.0
+- Initial release: ChatGPT, customization, 5 languages, privacy-first

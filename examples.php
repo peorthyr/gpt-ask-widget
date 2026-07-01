@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
     <title>Esempi e Configurazione - AI Ask Widget · Matteo Bononi</title>
+    <link rel="canonical" href="https://www.matteobononi.it/tools/gpt-ask/examples.php" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Guida completa agli esempi di configurazione e personalizzazione del widget AI Ask Widget per ChatGPT, Claude, Perplexity, Gemini e Grok.">
@@ -290,7 +291,7 @@
                         <span class="code-label">HTML - Installazione base</span>
                         <button class="copy-button" onclick="copyCode(this)">📋 Copia</button>
                     </div>
-                    <code>&lt;script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.js" 
+                    <code>&lt;script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Your Brand" 
         defer&gt;&lt;/script&gt;</code>
                 </div>
@@ -303,7 +304,7 @@
                         <span class="code-label">HTML - Multi-AI</span>
                         <button class="copy-button" onclick="copyCode(this)">📋 Copia</button>
                     </div>
-                    <code>&lt;script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.js" 
+                    <code>&lt;script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Ask AI"
         data-ai="chatgpt,claude,perplexity,gemini,grok"
         defer&gt;&lt;/script&gt;</code>
@@ -337,7 +338,7 @@
                             <td><strong>Claude</strong> 🧠</td>
                             <td><code>claude</code></td>
                             <td><span style="color: #cc785c;">●</span> #cc785c</td>
-                            <td>Anthropic Claude</td>
+                            <td>Anthropic Claude — la domanda viene copiata negli appunti e claude.ai si apre pronta per l'incolla (Anthropic ha rimosso il prefill via URL a ott. 2025)</td>
                         </tr>
                         <tr>
                             <td><strong>Perplexity</strong> 🔍</td>
@@ -346,16 +347,16 @@
                             <td>Perplexity AI Search</td>
                         </tr>
                         <tr>
-                            <td><strong>Gemini</strong> ✨</td>
+                            <td><strong>Google AI Mode</strong> ✨</td>
                             <td><code>gemini</code></td>
                             <td><span style="color: #4285f4;">●</span> #4285f4</td>
-                            <td>Google Gemini</td>
+                            <td>La modalità AI della Ricerca Google (udm=50)</td>
                         </tr>
                         <tr>
                             <td><strong>Grok</strong> ⚡</td>
                             <td><code>grok</code></td>
                             <td><span style="color: #1da1f2;">●</span> #1da1f2</td>
-                            <td>xAI Grok (via X/Twitter)</td>
+                            <td>xAI Grok (via X) — richiede login con account X</td>
                         </tr>
                     </tbody>
                 </table>
@@ -394,8 +395,18 @@
                         </tr>
                         <tr>
                             <td><code>data-language</code></td>
-                            <td><code>"en"</code></td>
+                            <td>Auto (dal <code>lang</code> della pagina)</td>
                             <td>Lingua interfaccia. Valori: <code>en</code>, <code>it</code>, <code>es</code>, <code>fr</code>, <code>de</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>data-position</code></td>
+                            <td><code>"center"</code></td>
+                            <td>Posizione del widget: <code>center</code>, <code>right</code>, <code>left</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>data-analytics</code></td>
+                            <td><code>"false"</code></td>
+                            <td>Con <code>"true"</code> invia l'evento <code>ai_ask_send</code> al <code>dataLayer</code> (GA4/GTM). In ogni caso il widget emette il CustomEvent JS <code>ai-ask:send</code></td>
                         </tr>
                         <tr>
                             <td><code>data-questions</code></td>
@@ -448,7 +459,7 @@
                             <span class="code-label">HTML</span>
                             <button class="copy-button" onclick="copyCode(this)">📋 Copia</button>
                         </div>
-                        <code>&lt;script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.js" 
+                        <code>&lt;script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Chiedilo all'AI!"
         data-ai="chatgpt,claude,perplexity"
         data-language="it"
@@ -471,7 +482,7 @@
                             <span class="code-label">HTML</span>
                             <button class="copy-button" onclick="copyCode(this)">📋 Copia</button>
                         </div>
-                        <code>&lt;script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.js" 
+                        <code>&lt;script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Ask Claude"
         data-ai="claude"
         data-language="en"
@@ -493,7 +504,7 @@
                             <span class="code-label">HTML</span>
                             <button class="copy-button" onclick="copyCode(this)">📋 Copia</button>
                         </div>
-                        <code>&lt;script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.js" 
+                        <code>&lt;script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Il Mio Blog"
         data-language="it"
         data-questions="Come applico questa guida?, Esempio pratico?, Casi d'uso?"
@@ -515,7 +526,7 @@
                             <span class="code-label">HTML</span>
                             <button class="copy-button" onclick="copyCode(this)">📋 Copia</button>
                         </div>
-                        <code>&lt;script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.js" 
+                        <code>&lt;script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Dev Assistant"
         data-ai="claude"
         data-context-prefix="[YOU ARE A SENIOR DEVELOPER. Answer with practical examples.] "
@@ -538,7 +549,7 @@
                             <span class="code-label">HTML</span>
                             <button class="copy-button" onclick="copyCode(this)">📋 Copia</button>
                         </div>
-                        <code>&lt;script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.js" 
+                        <code>&lt;script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="My Company"
         data-poweredby="false"
         defer&gt;&lt;/script&gt;</code>
@@ -563,7 +574,7 @@
                             <span class="code-label">HTML</span>
                             <button class="copy-button" onclick="copyCode(this)">📋 Copia</button>
                         </div>
-                        <code>&lt;script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.js" 
+                        <code>&lt;script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Ask AI"
         data-ai="chatgpt,claude,perplexity,gemini,grok"
         data-language="it"
@@ -585,7 +596,7 @@
                         <span class="code-label">HTML - JSON Questions</span>
                         <button class="copy-button" onclick="copyCode(this)">📋 Copia</button>
                     </div>
-                    <code>&lt;script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.js" 
+                    <code>&lt;script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Tech Blog"
         data-questions='["Spiega in parole semplici", "Mostra un esempio di codice", "Quali sono i pro e contro?"]'
         defer&gt;&lt;/script&gt;</code>
@@ -598,7 +609,7 @@
                         <span class="code-label">HTML - Marketing Persona</span>
                         <button class="copy-button" onclick="copyCode(this)">📋 Copia</button>
                     </div>
-                    <code>&lt;script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.js" 
+                    <code>&lt;script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Marketing Blog"
         data-ai="chatgpt"
         data-context-prefix="[SEI UN MARKETING STRATEGIST. Rispondi con esempi pratici e metriche.] "
@@ -629,14 +640,26 @@
                 </div>
 
                 <h3>Multi-lingua Avanzato</h3>
-                <p>Ogni lingua ha domande predefinite localizzate:</p>
+                <p>Ogni lingua ha domande suggerite localizzate (mostrate come chips cliccabili), ad esempio:</p>
                 <ul style="line-height: 2;">
-                    <li><strong>Inglese (en):</strong> "How can I apply this?", "Show me examples", "Explain this further"</li>
-                    <li><strong>Italiano (it):</strong> "Come posso applicarlo?", "Mostra esempi", "Spiega meglio"</li>
-                    <li><strong>Spagnolo (es):</strong> "¿Cómo puedo aplicarlo?", "Muestra ejemplos", "Explica más"</li>
-                    <li><strong>Francese (fr):</strong> "Comment puis-je l'appliquer?", "Montre des exemples", "Explique davantage"</li>
-                    <li><strong>Tedesco (de):</strong> "Wie kann ich das anwenden?", "Zeige Beispiele", "Erkläre weiter"</li>
+                    <li><strong>Inglese (en):</strong> "Explain this page in simple terms", "Summarize the key points", "Give me a practical example"</li>
+                    <li><strong>Italiano (it):</strong> "Spiegami questa pagina in modo semplice", "Riassumi i punti chiave", "Fammi un esempio pratico"</li>
+                    <li><strong>Spagnolo (es):</strong> "Explícame esta página de forma sencilla", "Resume los puntos clave", "Dame un ejemplo práctico"</li>
+                    <li><strong>Francese (fr):</strong> "Explique-moi cette page simplement", "Résume les points clés", "Donne-moi un exemple pratique"</li>
+                    <li><strong>Tedesco (de):</strong> "Erkläre mir diese Seite einfach", "Fasse die wichtigsten Punkte zusammen", "Gib mir ein praktisches Beispiel"</li>
                 </ul>
+
+                <h3>Misurare l'uso del widget (GA4 / GTM)</h3>
+                <p>Con <code>data-analytics="true"</code> il widget invia <code>{event: 'ai_ask_send', ai_provider: '...'}</code> al <code>dataLayer</code>. In alternativa puoi ascoltare l'evento JavaScript:</p>
+                <div class="code-wrapper">
+                    <div class="code-header">
+                        <span class="code-label">JavaScript - Event hook</span>
+                        <button class="copy-button" onclick="copyCode(this)">📋 Copia</button>
+                    </div>
+                    <code>window.addEventListener('ai-ask:send', function(e) {
+    console.log(e.detail); // {ai, question, url, version}
+});</code>
+                </div>
             </div>
 
             <div class="section-divider"></div>

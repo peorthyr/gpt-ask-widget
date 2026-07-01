@@ -1,632 +1,542 @@
 /**
- * AI Ask Widget - Multi-AI Open Source Engagement Tool
+ * AI Ask Widget v2.1.0 - Multi-AI Open Source Engagement Tool
  * by Matteo Bononi (matteobononi.it)
- * 
- * Ask your content to ChatGPT, Claude, Perplexity, Gemini, or Grok!
- * 
- * Configuration via data-* attributes:
- * - data-brand: Brand name (default: "Ask AI")
- * - data-ai: AI provider(s) to use - single or comma-separated (default: "chatgpt")
- *   Available: chatgpt, claude, perplexity, gemini, grok
- *   Examples: "chatgpt" | "claude" | "chatgpt,claude,perplexity"
- * - data-default-question: Fallback question (also used as placeholder if set)
- * - data-color: Button color (default: auto from AI provider)
- * - data-poweredby: Show "Powered by" badge (default: true)
- * - data-questions: JSON array of custom questions, or comma-separated (optional)
- * - data-language: Language code for default questions (default: "en", supports "it", "es", "fr", "de")
- * - data-context-prefix: Prefix added before the question to set AI context/tone (optional)
+ * https://www.matteobononi.it/tools/gpt-ask/
+ *
+ * Let your visitors ask THEIR OWN AI about your page:
+ * ChatGPT, Perplexity, Google AI Mode, Grok or Claude.
+ *
+ * Configuration via data-* attributes on the <script> tag:
+ * - data-brand:            Text on the launcher button (default: "Ask AI")
+ * - data-ai:               Provider(s), comma-separated (default: "chatgpt")
+ *                          Available: chatgpt, claude, perplexity, gemini, grok
+ * - data-language:         UI language: en, it, es, fr, de (default: auto from <html lang>, fallback "en")
+ * - data-color:            Hex color without # (default: auto from first AI)
+ * - data-questions:        Custom suggested questions (JSON array or comma-separated)
+ * - data-default-question: Fallback question when the user sends an empty input
+ * - data-context-prefix:   Text prepended to the prompt (AI persona / instructions)
+ * - data-position:         center | right | left (default: "center")
+ * - data-poweredby:        Show "Powered by" badge (default: "true")
+ * - data-tools-url:        Custom URL for the badge
+ * - data-analytics:        "true" to push {event:'ai_ask_send'} to window.dataLayer (default: off)
+ *
+ * The widget always dispatches a DOM CustomEvent 'ai-ask:send' on window
+ * (detail: {ai, question, url}) so any site can hook into it. No data ever
+ * leaves the page except the link the user explicitly opens.
+ *
+ * NOTE on Claude: Anthropic removed the ?q= prefill parameter from claude.ai
+ * (Oct 2025). The widget copies the question to the clipboard, shows a toast
+ * and opens claude.ai so the user can paste it (Ctrl/Cmd+V).
  */
 
 (function() {
   'use strict';
 
-  // AI Providers Configuration
+  const WIDGET_VERSION = '2.1.0';
+
+  // mode 'link'      → open URL + encoded prompt
+  // mode 'clipboard' → copy prompt, toast, then open URL as-is
   const AI_PROVIDERS = {
     chatgpt: {
       name: 'ChatGPT',
       url: 'https://chatgpt.com/?hints=search&q=',
-      icon: '🤖',
-      color: '10a37f'
-    },
-    claude: {
-      name: 'Claude',
-      url: 'https://claude.ai/new?q=',
-      icon: '🧠',
-      color: 'cc785c'
+      color: '10a37f',
+      mode: 'link'
     },
     perplexity: {
       name: 'Perplexity',
       url: 'https://www.perplexity.ai/search/new?q=',
-      icon: '🔍',
-      color: '20808d'
+      color: '20808d',
+      mode: 'link'
     },
     gemini: {
-      name: 'Gemini',
+      name: 'Google AI Mode',
       url: 'https://www.google.com/search?udm=50&aep=11&q=',
-      icon: '✨',
-      color: '4285f4'
+      color: '4285f4',
+      mode: 'link'
     },
     grok: {
       name: 'Grok',
       url: 'https://x.com/i/grok?text=',
-      icon: '⚡',
-      color: '1da1f2'
+      color: '1da1f2',
+      mode: 'link',
+      loginRequired: true
+    },
+    claude: {
+      name: 'Claude',
+      url: 'https://claude.ai/new',
+      color: 'cc785c',
+      mode: 'clipboard'
     }
   };
 
-  // Aria labels by language for accessibility
-  const ariaLabelsByLanguage = {
-    en: 'Ask AI about this page',
-    it: 'Fai una domanda all\'AI su questa pagina',
-    es: 'Pregunta a la IA sobre esta página',
-    fr: 'Pose une question à l\'IA sur cette page',
-    de: 'Frag die KI zu dieser Seite'
+  // UI strings by language
+  const I18N = {
+    en: {
+      aria: 'Ask AI about this page',
+      send: 'Send to',
+      close: 'Close',
+      copy: 'Copy question for any AI',
+      copiedGeneric: 'Copied! Paste it into your favourite AI',
+      copiedClaude: 'Question copied — paste it into Claude (Ctrl+V)',
+      loginHint: 'Requires an X account',
+      emptyAsk: 'Explain this page to me in simple terms'
+    },
+    it: {
+      aria: 'Fai una domanda all\'AI su questa pagina',
+      send: 'Invia a',
+      close: 'Chiudi',
+      copy: 'Copia la domanda per qualsiasi AI',
+      copiedGeneric: 'Copiato! Incollalo nella tua AI preferita',
+      copiedClaude: 'Domanda copiata — incollala in Claude (Ctrl+V)',
+      loginHint: 'Richiede un account X',
+      emptyAsk: 'Spiegami questa pagina in modo semplice'
+    },
+    es: {
+      aria: 'Pregunta a la IA sobre esta página',
+      send: 'Enviar a',
+      close: 'Cerrar',
+      copy: 'Copiar la pregunta para cualquier IA',
+      copiedGeneric: '¡Copiado! Pégalo en tu IA favorita',
+      copiedClaude: 'Pregunta copiada — pégala en Claude (Ctrl+V)',
+      loginHint: 'Requiere una cuenta de X',
+      emptyAsk: 'Explícame esta página de forma sencilla'
+    },
+    fr: {
+      aria: 'Pose une question à l\'IA sur cette page',
+      send: 'Envoyer à',
+      close: 'Fermer',
+      copy: 'Copier la question pour n\'importe quelle IA',
+      copiedGeneric: 'Copié ! Collez-le dans votre IA préférée',
+      copiedClaude: 'Question copiée — collez-la dans Claude (Ctrl+V)',
+      loginHint: 'Nécessite un compte X',
+      emptyAsk: 'Explique-moi cette page simplement'
+    },
+    de: {
+      aria: 'Frag die KI zu dieser Seite',
+      send: 'Senden an',
+      close: 'Schließen',
+      copy: 'Frage für jede KI kopieren',
+      copiedGeneric: 'Kopiert! Füge es in deine Lieblings-KI ein',
+      copiedClaude: 'Frage kopiert — füge sie in Claude ein (Strg+V)',
+      loginHint: 'Erfordert ein X-Konto',
+      emptyAsk: 'Erkläre mir diese Seite einfach'
+    }
   };
 
-  // Default questions by language (universal, not brand-specific)
-  const defaultQuestionsByLanguage = {
+  // Default suggested questions by language (universal, page-centric)
+  const QUESTIONS = {
     en: [
-      'Who are you?',
-      'What does this site offer?',
-      'Tell me about your services',
-      'How can I contact you?',
-      'What makes you different?',
-      'How does this work?',
-      'What are your prices?',
-      'Do you have testimonials?',
-      'What\'s your experience?',
-      'Can you help with my needs?',
-      'What are your certifications?',
-      'How long have you been in business?',
-      'What\'s your unique value?',
-      'Are you available now?',
-      'What languages do you speak?'
+      'Explain this page in simple terms',
+      'Summarize the key points',
+      'How does this apply to my case?',
+      'What should I do next?',
+      'Give me a practical example',
+      'What are the pros and cons?',
+      'Is this trustworthy? Verify it',
+      'Go deeper on this topic'
     ],
     it: [
-      'Chi sei?',
-      'Cosa offre questo sito?',
-      'Parlami dei tuoi servizi',
-      'Come posso contattarti?',
-      'Cosa ti rende diverso?',
-      'Come funziona?',
-      'Quali sono i tuoi prezzi?',
-      'Hai testimonianze?',
-      'Qual è la tua esperienza?',
-      'Puoi aiutare con le mie esigenze?',
-      'Quali sono le tue certificazioni?',
-      'Da quanto tempo lavori in questo settore?',
-      'Qual è il tuo valore unico?',
-      'Sei disponibile adesso?',
-      'Quali lingue parli?'
+      'Spiegami questa pagina in modo semplice',
+      'Riassumi i punti chiave',
+      'Come si applica al mio caso?',
+      'Cosa dovrei fare adesso?',
+      'Fammi un esempio pratico',
+      'Quali sono pro e contro?',
+      'È affidabile? Verificalo',
+      'Approfondisci questo argomento'
     ],
     es: [
-      '¿Quién eres?',
-      '¿Qué ofrece este sitio?',
-      'Cuéntame sobre tus servicios',
-      '¿Cómo puedo contactarte?',
-      '¿Qué te hace diferente?',
-      '¿Cómo funciona?',
-      '¿Cuáles son tus precios?',
-      '¿Tienes testimonios?',
-      '¿Cuál es tu experiencia?',
-      '¿Puedes ayudar con mis necesidades?',
-      '¿Cuáles son tus certificaciones?',
-      '¿Cuánto tiempo llevas en el negocio?',
-      '¿Cuál es tu valor único?',
-      '¿Estás disponible ahora?',
-      '¿Qué idiomas hablas?'
+      'Explícame esta página de forma sencilla',
+      'Resume los puntos clave',
+      '¿Cómo se aplica a mi caso?',
+      '¿Qué debería hacer ahora?',
+      'Dame un ejemplo práctico',
+      '¿Cuáles son los pros y contras?',
+      '¿Es fiable? Verifícalo',
+      'Profundiza en este tema'
     ],
     fr: [
-      'Qui êtes-vous?',
-      'Que propose ce site?',
-      'Parlez-moi de vos services',
-      'Comment puis-je vous contacter?',
-      'Qu\'est-ce qui vous rend différent?',
-      'Comment ça marche?',
-      'Quels sont vos tarifs?',
-      'Avez-vous des témoignages?',
-      'Quelle est votre expérience?',
-      'Pouvez-vous m\'aider?',
-      'Quelles sont vos certifications?',
-      'Depuis combien de temps travaillez-vous?',
-      'Quel est votre valeur unique?',
-      'Êtes-vous disponible maintenant?',
-      'Quelles langues parlez-vous?'
+      'Explique-moi cette page simplement',
+      'Résume les points clés',
+      'Comment cela s\'applique-t-il à mon cas ?',
+      'Que devrais-je faire ensuite ?',
+      'Donne-moi un exemple pratique',
+      'Quels sont les avantages et inconvénients ?',
+      'Est-ce fiable ? Vérifie-le',
+      'Approfondis ce sujet'
     ],
     de: [
-      'Wer bist du?',
-      'Was bietet diese Website an?',
-      'Erzähl mir von deinen Dienstleistungen',
-      'Wie kann ich dich kontaktieren?',
-      'Was macht dich anders?',
-      'Wie funktioniert es?',
-      'Was sind deine Preise?',
-      'Hast du Testimonials?',
-      'Wie ist deine Erfahrung?',
-      'Kannst du mir helfen?',
-      'Was sind deine Zertifizierungen?',
-      'Wie lange bist du im Geschäft?',
-      'Was ist dein einzigartiger Wert?',
-      'Bist du jetzt verfügbar?',
-      'Welche Sprachen sprichst du?'
+      'Erkläre mir diese Seite einfach',
+      'Fasse die wichtigsten Punkte zusammen',
+      'Wie gilt das für meinen Fall?',
+      'Was sollte ich als Nächstes tun?',
+      'Gib mir ein praktisches Beispiel',
+      'Was sind Vor- und Nachteile?',
+      'Ist das vertrauenswürdig? Prüfe es',
+      'Vertiefe dieses Thema'
     ]
   };
 
-  // Find script tag and extract data attributes
-  const script = document.currentScript || document.scripts[document.scripts.length - 1];
-  
-  // Parse AI providers from data attribute
-  let selectedAIs = ['chatgpt']; // default
-  if (script?.dataset?.ai) {
-    const aiString = script.dataset.ai.toLowerCase().trim();
-    const aiArray = aiString.split(',').map(ai => ai.trim()).filter(ai => AI_PROVIDERS[ai]);
-    if (aiArray.length > 0) {
-      selectedAIs = aiArray;
-    }
+  // Inline SVG icons — no external dependency (v2.0 required Font Awesome)
+  const ICONS = {
+    chat: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+    send: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+  };
+
+  // Escape user-provided strings before injecting into HTML
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function(c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
   }
 
-  // Parse custom questions from data attribute
-  let customQuestions = null;
-  if (script?.dataset?.questions) {
-    try {
-      // Try to parse as JSON first
-      customQuestions = JSON.parse(script.dataset.questions);
-    } catch (e) {
-      // Fallback to comma-separated string
-      customQuestions = script.dataset.questions.split(',').map(q => q.trim()).filter(q => q);
-    }
+  // ---------------------------------------------------------------
+  // Configuration
+  // ---------------------------------------------------------------
+  const script = document.currentScript || document.scripts[document.scripts.length - 1];
+  const ds = (script && script.dataset) || {};
+
+  let selectedAIs = ['chatgpt'];
+  if (ds.ai) {
+    const arr = ds.ai.toLowerCase().split(',').map(function(a) { return a.trim(); })
+      .filter(function(a) { return AI_PROVIDERS[a]; });
+    if (arr.length > 0) selectedAIs = arr;
   }
+
+  let customQuestions = null;
+  if (ds.questions) {
+    try {
+      customQuestions = JSON.parse(ds.questions);
+    } catch (e) {
+      customQuestions = ds.questions.split(',').map(function(q) { return q.trim(); })
+        .filter(function(q) { return q; });
+    }
+    if (!Array.isArray(customQuestions) || customQuestions.length === 0) customQuestions = null;
+  }
+
+  // Language: explicit attribute > <html lang> > english
+  const docLang = (document.documentElement.lang || '').slice(0, 2).toLowerCase();
+  const language = (ds.language || (I18N[docLang] ? docLang : '') || 'en').slice(0, 2);
+  const t = I18N[language] || I18N.en;
 
   const config = {
-    brand: script?.dataset?.brand || 'Ask AI',
-    defaultQuestion: script?.dataset?.defaultQuestion || null,
-    color: script?.dataset?.color || null, // will default to AI color if not set
-    showPoweredBy: script?.dataset?.poweredby !== 'false',
-    toolsUrl: script?.dataset?.toolsUrl || 'https://matteobononi.it/tools/ai-ask/',
-    language: script?.dataset?.language || 'en',
+    brand: ds.brand || 'Ask AI',
+    defaultQuestion: ds.defaultQuestion || null,
+    color: (ds.color || '').replace(/[^0-9a-fA-F]/g, '') || null,
+    showPoweredBy: ds.poweredby !== 'false',
+    toolsUrl: ds.toolsUrl || 'https://www.matteobononi.it/tools/gpt-ask/?utm_source=widget&utm_medium=poweredby',
+    position: ['center', 'right', 'left'].indexOf(ds.position) >= 0 ? ds.position : 'center',
+    analytics: ds.analytics === 'true',
+    contextPrefix: ds.contextPrefix || '',
     customQuestions: customQuestions,
-    contextPrefix: script?.dataset?.contextPrefix || '',
     selectedAIs: selectedAIs
   };
 
-  // Determine primary color (first AI's color or custom)
-  const primaryColor = config.color || AI_PROVIDERS[config.selectedAIs[0]].color;
+  const primaryColor = (config.color && config.color.length === 6)
+    ? config.color
+    : AI_PROVIDERS[config.selectedAIs[0]].color;
 
-  // Get questions array (custom > language defaults > english fallback)
-  const getQuestions = () => {
-    if (config.customQuestions && config.customQuestions.length > 0) {
-      return config.customQuestions;
+  const rgb = [
+    parseInt(primaryColor.slice(0, 2), 16),
+    parseInt(primaryColor.slice(2, 4), 16),
+    parseInt(primaryColor.slice(4, 6), 16)
+  ].join(', ');
+
+  function getQuestions() {
+    return config.customQuestions || QUESTIONS[language] || QUESTIONS.en;
+  }
+
+  // ---------------------------------------------------------------
+  // Prompt composition: question first (reads naturally in the AI),
+  // page URL on its own line so the AI fetches it as context.
+  // ---------------------------------------------------------------
+  function composePrompt(question) {
+    const pageUrl = location.href.split('#')[0];
+    const q = (question || '').trim() || config.defaultQuestion || t.emptyAsk;
+    return (config.contextPrefix + q + '\n\n' + pageUrl).trim();
+  }
+
+  function track(ai, question) {
+    try {
+      window.dispatchEvent(new CustomEvent('ai-ask:send', {
+        detail: { ai: ai, question: question, url: location.href, version: WIDGET_VERSION }
+      }));
+      if (config.analytics && Array.isArray(window.dataLayer)) {
+        window.dataLayer.push({ event: 'ai_ask_send', ai_provider: ai });
+      }
+    } catch (e) { /* never break the host page */ }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
     }
-    const lang = config.language || 'en';
-    return defaultQuestionsByLanguage[lang] || defaultQuestionsByLanguage['en'];
-  };
+    // Legacy fallback
+    return new Promise(function(resolve, reject) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy') ? resolve() : reject(new Error('copy failed'));
+      } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
 
-  // Create widget container
-  function createWidget() {
+  // ---------------------------------------------------------------
+  // Widget DOM
+  // ---------------------------------------------------------------
+  function buildWidget() {
     const container = document.createElement('div');
     container.id = 'ai-ask-mini';
-    container.className = 'ai-ask-mini';
-    container.setAttribute('aria-live', 'polite');
+    container.className = 'ai-ask-mini ai-ask-pos-' + config.position;
 
-    const ariaLabel = ariaLabelsByLanguage[config.language] || ariaLabelsByLanguage.en;
-    const isSingleAI = config.selectedAIs.length === 1;
-    const primaryAI = AI_PROVIDERS[config.selectedAIs[0]];
-    
-    // Build AI buttons HTML (for multi-AI)
+    const isSingle = config.selectedAIs.length === 1;
+
     let aiButtonsHTML = '';
-    if (!isSingleAI) {
+    if (isSingle) {
+      const key = config.selectedAIs[0];
+      const ai = AI_PROVIDERS[key];
+      aiButtonsHTML =
+        '<button type="button" class="ai-ask-send" data-ai="' + key + '" ' +
+        'aria-label="' + esc(t.send) + ' ' + esc(ai.name) + '" title="' + esc(t.send) + ' ' + esc(ai.name) + '">' +
+        ICONS.send +
+        '</button>';
+    } else {
       aiButtonsHTML = '<div class="ai-ask-buttons">';
-      config.selectedAIs.forEach(aiKey => {
-        const ai = AI_PROVIDERS[aiKey];
-        aiButtonsHTML += `
-          <button class="ai-ask-send-btn" 
-                  data-ai="${aiKey}" 
-                  data-color="${ai.color}"
-                  title="Invia a ${ai.name}"
-                  aria-label="Invia a ${ai.name}"
-                  style="background: rgba(${parseInt(ai.color.slice(0,2), 16)}, ${parseInt(ai.color.slice(2,4), 16)}, ${parseInt(ai.color.slice(4,6), 16)}, 0.8);">
-            <span class="ai-btn-icon">${ai.icon}</span> ${ai.name}
-          </button>
-        `;
+      config.selectedAIs.forEach(function(key) {
+        const ai = AI_PROVIDERS[key];
+        const hint = ai.loginRequired ? ' — ' + t.loginHint : '';
+        aiButtonsHTML +=
+          '<button type="button" class="ai-ask-send ai-ask-send-multi" data-ai="' + key + '" ' +
+          'style="--ai-dot:#' + ai.color + '" ' +
+          'aria-label="' + esc(t.send) + ' ' + esc(ai.name) + '" title="' + esc(t.send) + ' ' + esc(ai.name) + esc(hint) + '">' +
+          '<span class="ai-ask-dot" aria-hidden="true"></span>' +
+          '<span class="ai-ask-name">' + esc(ai.name) + '</span>' +
+          '</button>';
       });
       aiButtonsHTML += '</div>';
     }
 
-    const html = `
-      <button id="ai-ask-chip" class="ai-ask-chip" aria-expanded="false" aria-controls="ai-ask-box">
-        <i class="fa fa-comments-o"></i> ${config.brand}
-      </button>
+    // Up to 3 suggested-question chips
+    const pool = getQuestions().slice();
+    let chipsHTML = '';
+    for (let i = 0; i < 3 && pool.length > 0; i++) {
+      const q = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+      chipsHTML += '<button type="button" class="ai-ask-chip-q">' + esc(q) + '</button>';
+    }
 
-      <div id="ai-ask-box" class="ai-ask-box ai-ask-box-hidden" role="dialog" aria-label="${ariaLabel}">
-        <div class="ai-ask-input-wrapper">
-          <input id="ai-ask-input" class="ai-ask-input" type="text" />
-          ${isSingleAI ? `
-          <button id="ai-ask-send" class="ai-ask-send" aria-label="Send to AI" title="Invia a ${primaryAI.name}">
-            <span class="ai-icon">${primaryAI.icon}</span>
-          </button>
-          ` : ''}
-        </div>
-        ${aiButtonsHTML}
-        <button id="ai-ask-close" class="ai-ask-close" aria-label="Close">×</button>
-        ${config.showPoweredBy ? `
-          <div class="ai-ask-poweredby">
-            <a href="${config.toolsUrl}" target="_blank" rel="noopener noreferrer" title="AI Ask Widget by Matteo Bononi">
-              Powered by <strong>Matteo Bononi</strong>, put it on your site too!
-            </a>
-          </div>
-        ` : ''}
-      </div>
-    `;
+    container.innerHTML =
+      '<div class="ai-ask-toast" role="status" aria-live="polite" hidden></div>' +
+      '<button type="button" id="ai-ask-launcher" class="ai-ask-launcher" aria-expanded="false" aria-controls="ai-ask-box">' +
+      ICONS.chat + '<span>' + esc(config.brand) + '</span>' +
+      '</button>' +
+      '<div id="ai-ask-box" class="ai-ask-box" role="dialog" aria-label="' + esc(t.aria) + '" hidden>' +
+        '<button type="button" class="ai-ask-close" aria-label="' + esc(t.close) + '">&times;</button>' +
+        '<div class="ai-ask-chips">' + chipsHTML + '</div>' +
+        '<div class="ai-ask-input-wrapper">' +
+          '<input id="ai-ask-input" class="ai-ask-input" type="text" autocomplete="off" />' +
+          '<button type="button" class="ai-ask-copy" aria-label="' + esc(t.copy) + '" title="' + esc(t.copy) + '">' + ICONS.copy + '</button>' +
+          (isSingle ? aiButtonsHTML : '') +
+        '</div>' +
+        (isSingle ? '' : aiButtonsHTML) +
+        (config.showPoweredBy
+          ? '<div class="ai-ask-poweredby"><a href="' + esc(config.toolsUrl) + '" target="_blank" rel="noopener noreferrer">Powered by <strong>AI Ask Widget</strong> — free, add it to your site</a></div>'
+          : '') +
+      '</div>';
 
-    container.innerHTML = html;
     return container;
   }
 
-  // Inject styles
+  // ---------------------------------------------------------------
+  // Styles
+  // ---------------------------------------------------------------
   function injectStyles() {
     const style = document.createElement('style');
-    style.textContent = `
-      .ai-ask-mini {
-        position: fixed;
-        left: 50%;
-        bottom: 16px;
-        transform: translateX(-50%);
-        z-index: 99999;
-        font-family: inherit;
-      }
+    style.textContent =
+      '.ai-ask-mini{position:fixed;bottom:16px;z-index:99999;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.5;display:flex;flex-direction:column;align-items:center}' +
+      '.ai-ask-pos-center{left:50%;transform:translateX(-50%)}' +
+      '.ai-ask-pos-right{right:16px;align-items:flex-end}' +
+      '.ai-ask-pos-left{left:16px;align-items:flex-start}' +
 
-      .ai-ask-chip {
-        border: 0;
-        border-radius: 4px;
-        padding: 0.75em 1.5em;
-        cursor: pointer;
-        background: rgba(${parseInt(primaryColor.slice(0,2), 16)}, ${parseInt(primaryColor.slice(2,4), 16)}, ${parseInt(primaryColor.slice(4,6), 16)}, 0.8);
-        color: #fff;
-        font-size: 14px;
-        line-height: 1.5;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-        font-weight: 500;
-      }
+      '.ai-ask-launcher{display:inline-flex;align-items:center;gap:.5em;border:0;border-radius:999px;padding:.7em 1.4em;cursor:pointer;background:rgba(' + rgb + ',.92);color:#fff;font-size:14px;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.35);transition:transform .2s ease,box-shadow .2s ease;font-family:inherit}' +
+      '.ai-ask-launcher:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.45);background:rgba(' + rgb + ',1)}' +
+      '.ai-ask-launcher svg{flex-shrink:0}' +
 
-      .ai-ask-chip:hover {
-        background: rgba(${parseInt(primaryColor.slice(0,2), 16)}, ${parseInt(primaryColor.slice(2,4), 16)}, ${parseInt(primaryColor.slice(4,6), 16)}, 1);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-      }
+      '.ai-ask-box{position:relative;display:flex;flex-direction:column;gap:10px;margin-top:10px;background:rgba(18,18,22,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:14px;padding-top:18px;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.5);width:min(520px,92vw);border:1px solid rgba(255,255,255,.12)}' +
+      '.ai-ask-box[hidden]{display:none}' +
 
-      .ai-ask-chip i {
-        margin-right: 0.5em;
-      }
+      '.ai-ask-chips{display:flex;flex-wrap:wrap;gap:6px;padding-right:24px}' +
+      '.ai-ask-chip-q{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:rgba(255,255,255,.85);border-radius:999px;padding:.35em .9em;font-size:12px;cursor:pointer;transition:all .15s ease;font-family:inherit}' +
+      '.ai-ask-chip-q:hover{background:rgba(' + rgb + ',.25);border-color:rgba(' + rgb + ',.6)}' +
 
-      .ai-ask-box {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        margin-top: 8px;
-        background: rgba(0, 0, 0, 0.85);
-        padding: 8px;
-        padding-top: 40px;
-        border-radius: 4px;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
-        width: min(500px, 90vw);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        position: relative;
-      }
+      '.ai-ask-input-wrapper{display:flex;align-items:center;gap:8px;min-width:0}' +
+      '.ai-ask-input{flex:1;min-width:80px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;border-radius:9px;padding:9px 12px;font-size:14px;font-family:inherit;transition:border-color .2s ease}' +
+      '.ai-ask-input:focus{outline:none;border-color:rgba(' + rgb + ',.7);background:rgba(255,255,255,.09)}' +
+      '.ai-ask-input::placeholder{color:rgba(255,255,255,.45)}' +
 
-      .ai-ask-box.ai-ask-box-hidden {
-        display: none;
-      }
+      '.ai-ask-send,.ai-ask-copy{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:9px;cursor:pointer;color:#fff;font-weight:600;font-size:13px;font-family:inherit;transition:all .15s ease;flex-shrink:0}' +
+      '.ai-ask-send{background:rgba(' + rgb + ',.85);min-width:36px;height:36px;padding:0 10px}' +
+      '.ai-ask-send:hover{background:rgba(' + rgb + ',1);transform:translateY(-1px)}' +
+      '.ai-ask-copy{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);min-width:36px;height:36px;color:rgba(255,255,255,.75)}' +
+      '.ai-ask-copy:hover{background:rgba(255,255,255,.15);color:#fff}' +
 
-      .ai-ask-input-wrapper {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex: 1 1 auto;
-        min-width: 0;
-      }
+      '.ai-ask-buttons{display:flex;flex-wrap:wrap;gap:6px}' +
+      '.ai-ask-send-multi{flex:1 1 auto;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);height:34px;padding:0 12px}' +
+      '.ai-ask-send-multi:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}' +
+      '.ai-ask-dot{width:9px;height:9px;border-radius:50%;background:var(--ai-dot,#888);flex-shrink:0}' +
+      '.ai-ask-name{white-space:nowrap;font-size:12.5px}' +
 
-      .ai-ask-input {
-        flex: 1;
-        min-width: 100px;
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        background: rgba(255, 255, 255, 0.05);
-        color: #fff;
-        border-radius: 4px;
-        padding: 8px 10px;
-        font-size: 13px;
-        line-height: 1.4;
-        transition: all 0.2s ease;
-      }
+      '.ai-ask-close{position:absolute;top:6px;right:8px;border:0;background:transparent;color:rgba(255,255,255,.55);font-size:20px;line-height:1;cursor:pointer;padding:4px 8px;transition:color .15s ease;font-family:inherit}' +
+      '.ai-ask-close:hover{color:#fff}' +
 
-      .ai-ask-input:focus {
-        outline: none;
-        background: rgba(255, 255, 255, 0.08);
-        border-color: rgba(255, 255, 255, 0.25);
-      }
+      '.ai-ask-poweredby{font-size:11.5px;text-align:center;border-top:1px solid rgba(255,255,255,.1);padding-top:8px}' +
+      '.ai-ask-poweredby a{color:rgba(255,255,255,.55);text-decoration:none}' +
+      '.ai-ask-poweredby a:hover{color:#fff}' +
 
-      .ai-ask-input::placeholder {
-        color: rgba(255, 255, 255, 0.5);
-      }
+      '.ai-ask-toast{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:rgba(18,18,22,.95);color:#fff;border:1px solid rgba(' + rgb + ',.6);border-radius:10px;padding:.6em 1.1em;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45);width:max-content;max-width:92vw;text-align:center}' +
+      '.ai-ask-toast[hidden]{display:none}' +
 
-      .ai-ask-send {
-        border: 0;
-        border-radius: 4px;
-        padding: 8px 10px;
-        cursor: pointer;
-        background: rgba(${parseInt(primaryColor.slice(0,2), 16)}, ${parseInt(primaryColor.slice(2,4), 16)}, ${parseInt(primaryColor.slice(4,6), 16)}, 0.8);
-        color: #fff;
-        font-weight: 600;
-        transition: all 0.2s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        line-height: 1;
-        min-width: 32px;
-        height: 32px;
-        flex-shrink: 0;
-      }
-
-      .ai-ask-send:hover {
-        background: rgba(${parseInt(primaryColor.slice(0,2), 16)}, ${parseInt(primaryColor.slice(2,4), 16)}, ${parseInt(primaryColor.slice(4,6), 16)}, 1);
-        transform: translateY(-1px);
-      }
-
-      .ai-ask-send .ai-icon {
-        font-size: 16px;
-        line-height: 1;
-      }
-
-      /* AI Send Buttons (Multi-AI) */
-      .ai-ask-buttons {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-        justify-content: center;
-        padding: 8px 0 4px;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-      }
-
-      .ai-ask-send-btn {
-        border: 0;
-        border-radius: 4px;
-        padding: 8px 12px;
-        cursor: pointer;
-        color: #fff;
-        font-weight: 500;
-        transition: all 0.2s ease;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 13px;
-        line-height: 1;
-        white-space: nowrap;
-      }
-
-      .ai-ask-send-btn:hover {
-        opacity: 1 !important;
-        transform: translateY(-1px);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-      }
-
-      .ai-ask-send-btn .ai-btn-icon {
-        font-size: 16px;
-        line-height: 1;
-      }
-
-      .ai-ask-close {
-        border: 0;
-        background: transparent;
-        color: rgba(255, 255, 255, 0.6);
-        font-size: 18px;
-        line-height: 1;
-        cursor: pointer;
-        padding: 6px 8px;
-        transition: color 0.2s ease;
-        flex-shrink: 0;
-        min-width: 32px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: absolute;
-        top: 8px;
-        right: 8px;
-      }
-
-      .ai-ask-close:hover {
-        color: rgba(255, 255, 255, 1);
-      }
-
-      .ai-ask-poweredby {
-        font-size: 12px;
-        text-align: center;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        padding-top: 6px;
-        margin-top: 6px;
-        width: 100%;
-      }
-
-      .ai-ask-poweredby a {
-        color: rgba(255, 255, 255, 0.6);
-        text-decoration: none;
-        transition: color 0.2s ease;
-      }
-
-      .ai-ask-poweredby a:hover {
-        color: rgba(255, 255, 255, 1);
-      }
-
-      .ai-ask-poweredby strong {
-        font-weight: 600;
-      }
-
-      @media (prefers-color-scheme: light) {
-        .ai-ask-chip {
-          background: #ddd;
-          color: #111;
-        }
-
-        .ai-ask-chip:hover {
-          background: #ccc;
-        }
-
-        .ai-ask-box {
-          background: rgba(255, 255, 255, 0.95);
-          border-color: rgba(0, 0, 0, 0.1);
-        }
-
-        .ai-ask-input {
-          background: rgba(0, 0, 0, 0.05);
-          color: #111;
-          border-color: rgba(0, 0, 0, 0.15);
-        }
-
-        .ai-ask-input:focus {
-          background: rgba(0, 0, 0, 0.08);
-          border-color: rgba(0, 0, 0, 0.25);
-        }
-
-        .ai-ask-input::placeholder {
-          color: rgba(0, 0, 0, 0.5);
-        }
-
-        .ai-ask-send {
-          background: #ddd;
-          color: #111;
-        }
-
-        .ai-ask-send:hover {
-          background: #ccc;
-        }
-
-        .ai-ask-close {
-          color: rgba(0, 0, 0, 0.6);
-        }
-
-        .ai-ask-close:hover {
-          color: rgba(0, 0, 0, 1);
-        }
-
-        .ai-ask-poweredby {
-          border-color: rgba(0, 0, 0, 0.1);
-        }
-
-        .ai-ask-poweredby a {
-          color: rgba(0, 0, 0, 0.6);
-        }
-
-        .ai-ask-poweredby a:hover {
-          color: rgba(0, 0, 0, 1);
-        }
-      }
-    `;
+      '@media (prefers-color-scheme: light){' +
+        '.ai-ask-box{background:rgba(255,255,255,.96);border-color:rgba(0,0,0,.12)}' +
+        '.ai-ask-input{background:rgba(0,0,0,.04);color:#111;border-color:rgba(0,0,0,.15)}' +
+        '.ai-ask-input:focus{background:rgba(0,0,0,.06)}' +
+        '.ai-ask-input::placeholder{color:rgba(0,0,0,.45)}' +
+        '.ai-ask-chip-q{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.15);color:rgba(0,0,0,.75)}' +
+        '.ai-ask-chip-q:hover{background:rgba(' + rgb + ',.15)}' +
+        '.ai-ask-copy{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.15);color:rgba(0,0,0,.6)}' +
+        '.ai-ask-copy:hover{background:rgba(0,0,0,.1);color:#111}' +
+        '.ai-ask-send-multi{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.14);color:#111}' +
+        '.ai-ask-send-multi:hover{background:rgba(0,0,0,.1)}' +
+        '.ai-ask-close{color:rgba(0,0,0,.5)}' +
+        '.ai-ask-close:hover{color:#000}' +
+        '.ai-ask-poweredby{border-color:rgba(0,0,0,.1)}' +
+        '.ai-ask-poweredby a{color:rgba(0,0,0,.5)}' +
+        '.ai-ask-poweredby a:hover{color:#000}' +
+        '.ai-ask-toast{background:rgba(255,255,255,.98);color:#111;border-color:rgba(' + rgb + ',.5)}' +
+      '}';
     document.head.appendChild(style);
   }
 
-  // Initialize widget
+  // ---------------------------------------------------------------
+  // Behaviour
+  // ---------------------------------------------------------------
   function init() {
-    // Inject styles
     injectStyles();
-
-    // Create and append widget
-    const widget = createWidget();
+    const widget = buildWidget();
     document.body.appendChild(widget);
 
-    // Get elements
-    const chip = document.getElementById('ai-ask-chip');
-    const box = document.getElementById('ai-ask-box');
-    const input = document.getElementById('ai-ask-input');
-    const sendButton = document.getElementById('ai-ask-send');
-    const close = document.getElementById('ai-ask-close');
-    const aiButtons = document.querySelectorAll('.ai-ask-send-btn');
-    const isSingleAI = config.selectedAIs.length === 1;
+    const launcher = widget.querySelector('.ai-ask-launcher');
+    const box = widget.querySelector('.ai-ask-box');
+    const input = widget.querySelector('.ai-ask-input');
+    const closeBtn = widget.querySelector('.ai-ask-close');
+    const copyBtn = widget.querySelector('.ai-ask-copy');
+    const toast = widget.querySelector('.ai-ask-toast');
+    const sendButtons = widget.querySelectorAll('.ai-ask-send');
+    const chips = widget.querySelectorAll('.ai-ask-chip-q');
 
-    // Set placeholder: prioritize data-default-question, fallback to random
-    const questions = getQuestions();
-    const placeholder = config.defaultQuestion || questions[Math.floor(Math.random() * questions.length)];
-    input.placeholder = placeholder;
+    // Placeholder: explicit default question or a random suggestion
+    const qs = getQuestions();
+    input.placeholder = config.defaultQuestion || qs[Math.floor(Math.random() * qs.length)];
 
-    // Functions
-    const open = () => {
-      box.classList.remove('ai-ask-box-hidden');
-      chip.setAttribute('aria-expanded', 'true');
-      setTimeout(() => input.focus(), 100);
-    };
-
-    const hide = () => {
-      box.classList.add('ai-ask-box-hidden');
-      chip.setAttribute('aria-expanded', 'false');
-      input.value = '';
-    };
-
-    const openAI = (aiKey, question) => {
-      const pageUrl = location.href.split('#')[0];
-      const questionText = question || config.defaultQuestion || '';
-      const q = `${config.contextPrefix}${pageUrl} ${questionText}`.trim();
-      const ai = AI_PROVIDERS[aiKey];
-      const url = `${ai.url}${encodeURIComponent(q)}`;
-      window.open(url, '_blank', 'noopener');
-    };
-
-    // Event listeners
-    chip.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (box.classList.contains('ai-ask-box-hidden')) {
-        open();
-      } else {
-        hide();
-      }
-    });
-
-    close.addEventListener('click', (e) => {
-      e.stopPropagation();
-      hide();
-    });
-
-    // Single AI send button
-    if (sendButton) {
-      sendButton.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openAI(config.selectedAIs[0], input.value);
-        hide();
-      });
+    let toastTimer = null;
+    function showToast(msg, ms) {
+      toast.textContent = msg;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() { toast.hidden = true; }, ms || 3200);
     }
 
-    // Multi-AI buttons
-    aiButtons.forEach(button => {
-      button.addEventListener('click', (e) => {
+    function openBox() {
+      box.hidden = false;
+      launcher.setAttribute('aria-expanded', 'true');
+      setTimeout(function() { input.focus(); }, 80);
+    }
+
+    function hideBox() {
+      box.hidden = true;
+      launcher.setAttribute('aria-expanded', 'false');
+    }
+
+    function sendTo(aiKey) {
+      const ai = AI_PROVIDERS[aiKey];
+      if (!ai) return;
+      const question = input.value.trim();
+      const prompt = composePrompt(question);
+      track(aiKey, question || '(default)');
+
+      if (ai.mode === 'clipboard') {
+        // claude.ai dropped ?q= support (Oct 2025): copy + open + toast
+        copyText(prompt).then(function() {
+          showToast(t.copiedClaude, 4000);
+        }).catch(function() { /* clipboard denied: still open the AI */ });
+        window.open(ai.url, '_blank', 'noopener');
+      } else {
+        window.open(ai.url + encodeURIComponent(prompt), '_blank', 'noopener');
+      }
+      input.value = '';
+      hideBox();
+    }
+
+    launcher.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (box.hidden) { openBox(); } else { hideBox(); }
+    });
+
+    closeBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      hideBox();
+    });
+
+    copyBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const prompt = composePrompt(input.value.trim());
+      copyText(prompt).then(function() {
+        track('clipboard', input.value.trim() || '(default)');
+        copyBtn.innerHTML = ICONS.check;
+        showToast(t.copiedGeneric);
+        setTimeout(function() { copyBtn.innerHTML = ICONS.copy; }, 2000);
+      }).catch(function() { /* ignore */ });
+    });
+
+    sendButtons.forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
         e.stopPropagation();
-        const aiKey = button.dataset.ai;
-        openAI(aiKey, input.value);
-        hide();
+        sendTo(btn.dataset.ai);
       });
     });
 
-    input.addEventListener('keydown', (e) => {
+    chips.forEach(function(chip) {
+      chip.addEventListener('click', function(e) {
+        e.stopPropagation();
+        input.value = chip.textContent;
+        input.focus();
+      });
+    });
+
+    input.addEventListener('keydown', function(e) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        if (isSingleAI && sendButton) {
-          sendButton.click();
-        } else if (aiButtons.length > 0) {
-          aiButtons[0].click();
-        }
+        sendTo(config.selectedAIs[0]);
       }
       if (e.key === 'Escape') {
         e.preventDefault();
-        hide();
+        hideBox();
       }
     });
 
-    // Close when clicking outside
-    document.addEventListener('click', (e) => {
-      if (!box.contains(e.target) && !chip.contains(e.target) && !box.classList.contains('ai-ask-box-hidden')) {
-        hide();
+    document.addEventListener('click', function(e) {
+      if (!box.hidden && !box.contains(e.target) && !launcher.contains(e.target)) {
+        hideBox();
       }
     });
   }
 
-  // Wait for DOM ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

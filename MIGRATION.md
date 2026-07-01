@@ -1,5 +1,18 @@
 # Migration Guide: GPT Ask → AI Ask Widget
 
+## 🔄 Dalla v2.0 alla v2.1 (luglio 2026)
+
+**Nessuna azione richiesta**: la v2.1 è retrocompatibile al 100% con gli attributi `data-*` della v2.0. Aggiornando il file ottieni automaticamente:
+
+- **Claude funzionante di nuovo**: Anthropic ha rimosso il prefill via URL (ott. 2025); ora la domanda viene copiata negli appunti con un toast e claude.ai si apre pronta per l'incolla
+- **Niente più Font Awesome**: icone SVG inline (prima l'icona spariva sui siti senza FA)
+- **"Gemini" ora si chiama "Google AI Mode"** sul bottone (è ciò che apre davvero; la chiave `gemini` resta invariata)
+- Chips di domande suggerite cliccabili, bottone "copia per qualsiasi AI", `data-position`, `data-analytics`, auto-rilevamento lingua da `<html lang>`
+
+Piccole differenze di comportamento:
+- Il prompt ora è composto come `domanda + URL` (prima era `URL + domanda`)
+- Se non imposti `data-language`, il widget usa la lingua della pagina invece dell'inglese
+
 ## 🔄 Dalla v1 (gpt-ask.js) alla v2 (ai-ask.js)
 
 ### ⚠️ Retrocompatibilità

@@ -2,6 +2,8 @@
 
 Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
+> **Nota v2.1**: tutti gli esempi restano validi. Novità: `data-position` (center/right/left), `data-analytics` (evento GA4/GTM) e lingua auto-rilevata da `<html lang>`. Il provider `gemini` apre Google AI Mode; `claude` copia la domanda negli appunti (Anthropic ha rimosso il prefill via URL). Dettagli nel [README](README.md).
+
 ---
 
 ## 🚀 Quick Start

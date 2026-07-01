@@ -10,7 +10,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Default (ChatGPT)
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" defer></script>
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" defer></script>
 ```
 
 ---
@@ -19,7 +19,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### ChatGPT Only
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Ask ChatGPT"
         data-ai="chatgpt"
         defer></script>
@@ -27,7 +27,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Claude Only
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Ask Claude"
         data-ai="claude"
         defer></script>
@@ -35,7 +35,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Perplexity Only
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Search with Perplexity"
         data-ai="perplexity"
         defer></script>
@@ -43,7 +43,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Gemini Only
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Ask Gemini"
         data-ai="gemini"
         defer></script>
@@ -51,7 +51,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Grok Only
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Ask Grok"
         data-ai="grok"
         defer></script>
@@ -63,7 +63,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### All 5 AIs
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Ask AI"
         data-ai="chatgpt,claude,perplexity,gemini,grok"
         defer></script>
@@ -71,7 +71,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Research Combo (Perplexity + Gemini)
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Research Assistant"
         data-ai="perplexity,gemini"
         defer></script>
@@ -79,7 +79,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Conversation Combo (ChatGPT + Claude)
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Chat with AI"
         data-ai="chatgpt,claude"
         defer></script>
@@ -87,7 +87,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Top 3 (ChatGPT, Claude, Perplexity)
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Choose Your AI"
         data-ai="chatgpt,claude,perplexity"
         defer></script>
@@ -99,7 +99,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Custom Brand + Color
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="My Company"
         data-color="FF6B35"
         data-ai="chatgpt,claude"
@@ -108,7 +108,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Italian Language
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Chiedi all'AI"
         data-language="it"
         data-ai="chatgpt,claude,perplexity"
@@ -117,7 +117,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Spanish Language
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Pregunta a la IA"
         data-language="es"
         data-ai="chatgpt,claude"
@@ -126,7 +126,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### French Language
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Demandez à l'IA"
         data-language="fr"
         data-ai="chatgpt,claude"
@@ -135,7 +135,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### German Language
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Frag die KI"
         data-language="de"
         data-ai="chatgpt,claude"
@@ -148,7 +148,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Blog / Content Site
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Ask about this article"
         data-ai="chatgpt,perplexity"
         data-language="en"
@@ -157,7 +157,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Technical Documentation
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Get Help"
         data-ai="claude,chatgpt"
         data-context-prefix="[You are a senior developer. Provide practical code examples.] "
@@ -167,7 +167,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### E-commerce / Product Page
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Product Questions?"
         data-ai="chatgpt,gemini"
         data-language="en"
@@ -177,7 +177,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Portfolio / Personal Site
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Ask about my work"
         data-ai="chatgpt"
         data-language="en"
@@ -187,7 +187,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### News / Media Site
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Fact Check"
         data-ai="perplexity,gemini"
         data-language="en"
@@ -196,7 +196,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### SaaS Landing Page
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Learn More"
         data-ai="chatgpt,claude,perplexity"
         data-language="en"
@@ -210,7 +210,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Senior Developer Helper
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Dev Assistant"
         data-ai="claude,chatgpt"
         data-context-prefix="[You are a senior software engineer with 15 years of experience. Provide detailed technical explanations with code examples.] "
@@ -220,7 +220,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Marketing Expert
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Marketing Help"
         data-ai="chatgpt,perplexity"
         data-context-prefix="[You are a marketing expert. Focus on ROI, conversion optimization, and practical strategies.] "
@@ -230,7 +230,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Legal Advisor
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Legal Questions"
         data-ai="claude,chatgpt"
         data-context-prefix="[You are a legal expert. Provide clear explanations with references to relevant laws. Always add a disclaimer.] "
@@ -240,7 +240,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Educational Tutor
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Study Help"
         data-ai="chatgpt,gemini"
         data-context-prefix="[You are a patient tutor. Explain concepts step-by-step with examples. Encourage learning.] "
@@ -254,7 +254,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Custom Questions (Italian Blog)
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Il Mio Blog"
         data-language="it"
         data-ai="chatgpt,claude"
@@ -264,7 +264,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### No Branding (Corporate Site)
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Company Name"
         data-ai="chatgpt,claude,gemini"
         data-poweredby="false"
@@ -274,7 +274,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ### Full Custom (All Options)
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Custom Widget"
         data-ai="chatgpt,claude,perplexity"
         data-color="E74C3C"
@@ -290,7 +290,7 @@ Copia e incolla questi snippet pronti all'uso nel tuo sito!
 
 ## 📱 Mobile-Optimized Example
 ```html
-<script src="https://matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
+<script src="https://www.matteobononi.it/tools/gpt-ask/js/ai-ask.min.js" 
         data-brand="Ask"
         data-ai="chatgpt,perplexity"
         data-language="en"

@@ -18,6 +18,11 @@ Guida per chiunque (umano o agente AI) metta mano a questo progetto.
 | `en/index.php` | Landing EN | Include con path `../../../inc/*.tpl` |
 | `examples.php` | Docs/esempi | Linkata dalla landing |
 | `test-multi-ai.html` | Pagina di test locale | |
+| `compare.html` | Demo single vs multi-AI | Solo locale, non linkata |
+| `BACKLOG.md` | Idee accettate e follow-up | Destinazione dell'intake |
+| `DECISIONS.md` | Registro decisioni (ADR) | File unico, non dir `adr/` |
+
+**Changelog**: vive nella sezione finale di `README.md` — non esiste (né serve) un `CHANGELOG.md` separato.
 
 ## Vincoli non negoziabili
 
@@ -43,4 +48,9 @@ Il repo non ha CI/CD: Matteo carica i file a mano sul server (`matteobononi.it/t
 
 ## Intake di nuove idee
 
-Prima di implementare una feature nuova: aggiungerla a DECISIONS.md come proposta (una riga), valutare contro i vincoli qui sopra, poi implementare. Le idee che aumentano peso/complessità per casi d'uso marginali si rifiutano di default.
+Nessuna richiesta diventa implementazione diretta. Percorso:
+
+1. **Classifica** la richiesta: fix banale (→ fai), feature (→ passo 2), decisione strutturale (→ ADR in DECISIONS.md prima di toccare codice).
+2. **Valuta contro i vincoli** qui sopra. Le idee che aumentano peso/complessità per casi d'uso marginali si rifiutano di default.
+3. **Registra in BACKLOG.md** con priorità (P1 distribuzione, P2 prodotto, P3 idee); implementa solo pescando dal backlog.
+4. A feature completata: spunta nel backlog, aggiorna il changelog nel README e, se la scelta è strutturale, aggiungi l'ADR.

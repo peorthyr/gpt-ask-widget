@@ -103,6 +103,7 @@ Open `test-multi-ai.html` in a browser, or serve the folder locally. The v2.1 wi
 
 - [AGENTS.md](AGENTS.md) — how to work on this repo (humans and AI agents)
 - [DECISIONS.md](DECISIONS.md) — architecture/product decisions log (ADR)
+- [BACKLOG.md](BACKLOG.md) — accepted ideas and follow-ups, by priority
 - [MIGRATION.md](MIGRATION.md) — upgrade guides between versions
 
 ## License

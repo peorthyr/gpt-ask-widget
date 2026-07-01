@@ -4,7 +4,6 @@ Destinazione canonica delle idee accettate dall'intake (vedi AGENTS.md). Formato
 
 ## P1 — Distribuzione (il valore del progetto si gioca qui)
 
-- [ ] **Deploy v2.1 sul server** — caricare `js/ai-ask.js`, `js/ai-ask.min.js`, `index.php`, `examples.php`, cartella `en/`; verificare che gli include `../../../inc/*.tpl` della versione EN si risolvano. *Owner: Matteo (deploy manuale).*
 - [ ] **Lancio pubblico** — post "Open in ChatGPT button for any website" su Show HN / Product Hunt / dev.to, ora che esistono LICENSE, README EN e landing EN. Prerequisito: deploy v2.1 live.
 - [ ] **GIF demo reale del widget** — registrare una demo di 10-15s del flusso (click → chip → risposta in ChatGPT) per README e landing. Le clip esistenti in `images/surreal-*` NON sono demo prodotto.
 
@@ -21,8 +20,10 @@ Destinazione canonica delle idee accettate dall'intake (vedi AGENTS.md). Formato
 
 ## Decisioni in sospeso (richiedono Matteo)
 
-- [ ] **Media orfani `images/surreal-*.gif/.mp4`** (8 file, nessun riferimento nel repo dalla v2.1): eliminare (recuperabili da git) o riutilizzare come materiale social? Finché non deciso, restano nel repo.
+- [ ] **Revisione regola .htaccess alias AI** (root del sito, fuori da questo repo): la regola attuale produce doppio slash e downgrade a http nel redirect. Proposta consegnata il 2026-07-02, applicazione a carico di Matteo.
 
 ## Completato
 
+- [x] 2026-07-02 — Deploy v2.1 sul server, verificato live (IT, EN, min.js). *Matteo*
+- [x] 2026-07-02 — Media orfani `images/surreal-*` eliminati (decisione di Matteo; recuperabili da git history)
 - [x] 2026-07-01 — Widget v2.1.0 (fix Claude, SVG, chips, analytics) + landing IT/EN + governance (commit `df3fc0f`)
